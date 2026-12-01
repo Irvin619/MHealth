@@ -17,7 +17,7 @@ class SummaryController extends Controller
             return response()->json(['message' => 'Only therapist accounts can view clinical summaries.'], 403);
         }
 
-        $summaries = ClinicalSummary::with(['emotionMap.client'])
+        $summaries = ClinicalSummary::with(['emotionMap.patient'])
             ->latest('generated_at')
             ->paginate(20);
 

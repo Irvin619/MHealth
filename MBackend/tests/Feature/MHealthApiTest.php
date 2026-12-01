@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Client;
 use App\Models\Message;
+use App\Models\Patient;
 use App\Models\Therapist;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -27,8 +27,8 @@ class MHealthApiTest extends TestCase
         $registration->assertCreated()->assertJsonPath('user.role', 'patient');
         $registration->assertJsonMissingPath('user.user_code');
         $token = $registration->json('token');
-        $client = Client::firstOrFail();
-        $this->assertMatchesRegularExpression('/^[0-9]{5}$/', $client->user->user_code);
+        $patient = Patient::firstOrFail();
+        $this->assertMatchesRegularExpression('/^[0-9]{5}$/', $patient->user->user_code);
 
         $this->withToken($token)->postJson('/api/emotion-maps', [
             'color_hex' => '#AABBCC',
@@ -43,16 +43,16 @@ class MHealthApiTest extends TestCase
             ->assertJsonPath('crisis_override', false)
             ->assertJsonPath('risk_status', 'low');
 
-        $this->assertDatabaseHas('emotion_maps', ['client_id' => $client->client_id]);
+        $this->assertDatabaseHas('emotion_maps', ['patient_id' => $patient->patient_id]);
         $this->assertDatabaseHas('clinical_summaries', ['risk_status' => 'low']);
-        $this->assertDatabaseHas('narrative_prompts', ['client_id' => $client->client_id]);
+        $this->assertDatabaseHas('narrative_prompts', ['patient_id' => $patient->patient_id]);
     }
 
     public function test_emotion_map_submission_requires_context(): void
     {
         /** @var User $user */
         $user = User::factory()->create(['role' => 'patient']);
-        Client::create(['user_id' => $user->id, 'anonymous_alias' => 'context-patient']);
+        Patient::create(['user_id' => $user->id, 'anonymous_alias' => 'context-patient']);
 
         $this->actingAs($user, 'sanctum')->postJson('/api/emotion-maps', [
             'color_hex' => '#AABBCC',
@@ -71,7 +71,7 @@ class MHealthApiTest extends TestCase
     {
         /** @var User $patient */
         $patient = User::factory()->create(['role' => 'patient']);
-        Client::create([
+        Patient::create([
             'user_id' => $patient->id,
             'anonymous_alias' => 'Quiet Willow',
             'has_custom_alias' => true,
@@ -119,7 +119,7 @@ class MHealthApiTest extends TestCase
     {
         /** @var User $user */
         $user = User::factory()->create(['role' => 'patient']);
-        $client = Client::create(['user_id' => $user->id, 'anonymous_alias' => 'test-alias']);
+        $patient = Patient::create(['user_id' => $user->id, 'anonymous_alias' => 'test-alias']);
 
         $this->actingAs($user, 'sanctum')->postJson('/api/emotion-maps', [
             'color_hex' => '#112233',
@@ -136,7 +136,7 @@ class MHealthApiTest extends TestCase
             ->assertJsonStructure(['helplines']);
 
         $this->assertDatabaseHas('clinical_summaries', ['risk_status' => 'high']);
-        $this->assertDatabaseHas('clients', ['client_id' => $client->client_id]);
+        $this->assertDatabaseHas('patients', ['patient_id' => $patient->patient_id]);
     }
 
     public function test_message_body_is_encrypted_in_storage_and_decrypted_in_response(): void
@@ -150,7 +150,7 @@ class MHealthApiTest extends TestCase
             'license_number' => 'LIC-MESSAGE-001',
             'specialization' => 'Trauma & PTSD',
         ]);
-        Client::create([
+        Patient::create([
             'user_id' => $sender->id,
             'anonymous_alias' => 'message-patient',
             'has_custom_alias' => true,
@@ -259,7 +259,7 @@ class MHealthApiTest extends TestCase
 
         $therapistProfile = Therapist::where('user_id', $therapist->json('user.id'))
             ->firstOrFail();
-        $patientProfile = Client::where('user_id', $patient->json('user.id'))->firstOrFail();
+        $patientProfile = Patient::where('user_id', $patient->json('user.id'))->firstOrFail();
         $this->assertSame($specialization, $patientProfile->specialization);
         $this->assertSame($therapistProfile->therapist_id, $patientProfile->therapist_id);
         $therapistUser = User::findOrFail($therapist->json('user.id'));
@@ -281,7 +281,7 @@ class MHealthApiTest extends TestCase
             'license_number' => 'LIC-ALIAS-001',
             'specialization' => 'Trauma & PTSD',
         ]);
-        Client::create([
+        Patient::create([
             'user_id' => $patient->id,
             'anonymous_alias' => 'patient-abcdefghij',
             'therapist_id' => $therapist->therapist_id,
@@ -320,7 +320,7 @@ class MHealthApiTest extends TestCase
                 'No therapists are currently available for this specialization. Please try another.',
             );
 
-        $this->assertDatabaseHas('clients', [
+        $this->assertDatabaseHas('patients', [
             'user_id' => $patient->json('user.id'),
             'specialization' => null,
             'therapist_id' => null,

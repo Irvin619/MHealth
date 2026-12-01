@@ -48,9 +48,9 @@ class User extends Authenticatable
         });
     }
 
-    public function client(): HasOne
+    public function patient(): HasOne
     {
-        return $this->hasOne(Client::class, 'user_id', 'id');
+        return $this->hasOne(Patient::class, 'user_id', 'id');
     }
 
     public function therapist(): HasOne

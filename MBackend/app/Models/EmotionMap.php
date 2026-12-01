@@ -11,7 +11,7 @@ class EmotionMap extends Model
     protected $primaryKey = 'map_id';
 
     protected $fillable = [
-        'client_id',
+        'patient_id',
         'color_hex',
         'valence_score',
         'intensity_level',
@@ -27,9 +27,9 @@ class EmotionMap extends Model
         ];
     }
 
-    public function client(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Client::class, 'client_id', 'client_id');
+        return $this->belongsTo(Patient::class, 'patient_id', 'patient_id');
     }
 
     public function clinicalSummary(): HasOne

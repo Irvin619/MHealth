@@ -88,7 +88,7 @@ void main() {
             'user': {
               'id': 12,
               'role': 'patient',
-              'client': {'specialization': null, 'therapist_id': null},
+              'patient': {'specialization': null, 'therapist_id': null},
             },
             'token': 'patient-token',
           }),

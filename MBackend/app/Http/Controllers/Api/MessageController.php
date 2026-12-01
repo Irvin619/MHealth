@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Client;
 use App\Models\Message;
+use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,9 +20,9 @@ class MessageController extends Controller
 
         $patients = $therapist->patients()
             ->with('user:id,name,user_code')
-            ->orderBy('client_id')
+            ->orderBy('patient_id')
             ->get()
-            ->map(fn (Client $patient): array => [
+            ->map(fn (Patient $patient): array => [
                 'name' => $patient->has_custom_alias
                     ? $patient->anonymous_alias
                     : $patient->user->name,
@@ -106,9 +106,9 @@ class MessageController extends Controller
         $patient = $first->role === 'patient' ? $first : $second;
         $therapist = $first->role === 'therapist' ? $first : $second;
         abort_unless(
-            $patient->client?->therapist_id !== null
+            $patient->patient?->therapist_id !== null
                 && $therapist->therapist?->therapist_id !== null
-                && (int) $patient->client->therapist_id === (int) $therapist->therapist->therapist_id,
+                && (int) $patient->patient->therapist_id === (int) $therapist->therapist->therapist_id,
             403,
             'Messages are available only with your assigned therapist.',
         );

@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Client extends Model
+class Patient extends Model
 {
-    protected $primaryKey = 'client_id';
+    protected $primaryKey = 'patient_id';
 
     protected $hidden = ['has_custom_alias'];
 
@@ -36,12 +36,12 @@ class Client extends Model
 
     public function emotionMaps(): HasMany
     {
-        return $this->hasMany(EmotionMap::class, 'client_id', 'client_id');
+        return $this->hasMany(EmotionMap::class, 'patient_id', 'patient_id');
     }
 
     public function narrativePrompts(): HasMany
     {
-        return $this->hasMany(NarrativePrompt::class, 'client_id', 'client_id');
+        return $this->hasMany(NarrativePrompt::class, 'patient_id', 'patient_id');
     }
 
     public function therapist(): BelongsTo

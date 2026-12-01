@@ -19,7 +19,7 @@ class PatientSpecializationController extends Controller
             'specialization' => ['required', 'string', Rule::in(MentalHealthSpecialization::OPTIONS)],
         ]);
 
-        $patient = $request->user()->client;
+        $patient = $request->user()->patient;
         if (! $patient) {
             return response()->json(['message' => 'The patient profile could not be found.'], 404);
         }

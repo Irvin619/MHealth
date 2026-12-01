@@ -10,13 +10,13 @@ class NarrativePrompt extends Model
     protected $primaryKey = 'prompt_id';
 
     protected $fillable = [
-        'client_id',
+        'patient_id',
         'prompt_category',
         'disclosure_text',
     ];
 
-    public function client(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Client::class, 'client_id', 'client_id');
+        return $this->belongsTo(Patient::class, 'patient_id', 'patient_id');
     }
 }

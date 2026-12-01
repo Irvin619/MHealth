@@ -23,7 +23,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             'role' => ['required', 'in:patient,therapist'],
-            'anonymous_alias' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:clients,anonymous_alias'],
+            'anonymous_alias' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:patients,anonymous_alias'],
             'license_number' => ['required_if:role,therapist', 'prohibited_if:role,patient', 'string', 'max:255', 'unique:therapists,license_number'],
             'specialization' => [
                 'required_if:role,therapist',
@@ -43,7 +43,7 @@ class AuthController extends Controller
 
             if ($user->role === 'patient') {
                 $anonymousAlias = trim((string) ($validated['anonymous_alias'] ?? ''));
-                $user->client()->create([
+                $user->patient()->create([
                     'anonymous_alias' => $anonymousAlias !== ''
                         ? $anonymousAlias
                         : 'patient-'.Str::lower(Str::random(10)),
@@ -60,7 +60,7 @@ class AuthController extends Controller
         });
 
         $token = $user->createToken('flutter')->plainTextToken;
-        $user->load(['client.therapist.user', 'therapist']);
+        $user->load(['patient.therapist.user', 'therapist']);
         if ($user->role === 'patient') {
             $user->makeHidden('user_code');
         }
@@ -85,7 +85,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => ['The provided credentials are incorrect.']]);
         }
 
-        $user->load(['client.therapist.user', 'therapist']);
+        $user->load(['patient.therapist.user', 'therapist']);
         if ($user->role === 'patient') {
             $user->makeHidden('user_code');
         }
@@ -100,13 +100,13 @@ class AuthController extends Controller
     public function profile(Request $request): JsonResponse
     {
         $user = $request->user();
-        $client = $user->client;
+        $patient = $user->patient;
         $accountDetails = $user->role === 'patient'
             ? [
-                'anonymous_alias' => $client?->has_custom_alias
-                    ? $client->anonymous_alias
+                'anonymous_alias' => $patient?->has_custom_alias
+                    ? $patient->anonymous_alias
                     : null,
-                'specialization' => $client?->specialization,
+                'specialization' => $patient?->specialization,
             ]
             : [
                 'license_number' => $user->therapist?->license_number,

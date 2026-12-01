@@ -13,9 +13,9 @@ class EmotionMapController extends Controller
 {
     public function store(Request $request, EmotionTriageService $triage): JsonResponse
     {
-        $client = $request->user()->client;
+        $patient = $request->user()->patient;
 
-        if (! $client) {
+        if (! $patient) {
             return response()->json(['message' => 'Only patient accounts can submit emotion maps.'], 403);
         }
 
@@ -30,15 +30,15 @@ class EmotionMapController extends Controller
             'prompt.disclosure_text' => ['required', 'string', 'max:10000'],
         ]);
 
-        [$emotionMap, $prompt, $result] = DB::transaction(function () use ($client, $validated, $triage): array {
-            $emotionMap = $client->emotionMaps()->create([
+        [$emotionMap, $prompt, $result] = DB::transaction(function () use ($patient, $validated, $triage): array {
+            $emotionMap = $patient->emotionMaps()->create([
                 'color_hex' => $validated['color_hex'],
                 'valence_score' => $validated['valence_score'],
                 'intensity_level' => $validated['intensity_level'],
                 'emotion_nodes' => $validated['emotion_nodes'],
             ]);
 
-            $prompt = $client->narrativePrompts()->create($validated['prompt']);
+            $prompt = $patient->narrativePrompts()->create($validated['prompt']);
 
             return [$emotionMap, $prompt, $triage->triage($emotionMap, $prompt)];
         });
@@ -61,14 +61,14 @@ class EmotionMapController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $client = $request->user()->client;
+        $patient = $request->user()->patient;
 
-        if (! $client) {
+        if (! $patient) {
             return response()->json(['message' => 'Only patient accounts can view emotion map history.'], 403);
         }
 
-        $maps = EmotionMap::where('client_id', $client->client_id)
-            ->with(['clinicalSummary', 'client.narrativePrompts'])
+        $maps = EmotionMap::where('patient_id', $patient->patient_id)
+            ->with(['clinicalSummary', 'patient.narrativePrompts'])
             ->latest()
             ->paginate(20);
 

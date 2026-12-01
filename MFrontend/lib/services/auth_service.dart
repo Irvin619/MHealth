@@ -111,7 +111,7 @@ class AuthService {
     final role = user['role'];
     if (role is String) {
       await preferences.setString(_roleKey, role);
-      final patient = user['client'];
+      final patient = user['patient'];
       final needsSpecialization =
           role == 'patient' &&
           (patient is! Map ||

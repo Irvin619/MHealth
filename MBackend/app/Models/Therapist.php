@@ -34,6 +34,6 @@ class Therapist extends Model
 
     public function patients(): HasMany
     {
-        return $this->hasMany(Client::class, 'therapist_id', 'therapist_id');
+        return $this->hasMany(Patient::class, 'therapist_id', 'therapist_id');
     }
 }
